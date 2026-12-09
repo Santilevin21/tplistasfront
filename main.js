@@ -49,7 +49,6 @@ let comidas = [
 
 const container = document.getElementById('comidaContainer');
 const agregarComidaForm = document.getElementById('agregarComidaForm');
-
 const filtroCategoria = document.getElementById('filtroCategoria');
 const filtroProvincia = document.getElementById('filtroProvincia');
 const busqueda = document.getElementById('busqueda');
@@ -61,3 +60,87 @@ function mostrarComidas(listaComidas) {
       const listaIngredientes = (comida.ingredientes || [])
           .map(ingrediente => `<li>${ingrediente.trim()}</li>`)
           .join('');
+
+      container.innerHTML += `
+          <div class="tarjeta">
+              <h2>${comida.nombre}</h2>
+              <p class="provincia">${comida.provincia}</p>
+              <span class="categoria">${comida.categoria}</span>
+              <ul>
+                  ${listaIngredientes}
+              </ul>
+          </div>
+      `;
+  });
+}
+
+function actualizarFiltros() {
+  const categoriasUnicas = [...new Set(comidas.map(comida => comida.categoria))].sort();
+  const provinciasUnicas = [...new Set(comidas.map(comida => comida.provincia))].sort();
+
+  filtroCategoria.innerHTML = '<option value="">Todas las categorías</option>';
+  categoriasUnicas.forEach(categoria => {
+      filtroCategoria.innerHTML += `<option value="categoria">{categoria}</option>`;
+  });
+
+
+  filtroProvincia.innerHTML = '<option value="">Todas las provincias</option>';
+  provinciasUnicas.forEach(provincia => {
+      filtroProvincia.innerHTML += `<option value="provincia">{provincia}</option>`;
+  });
+}
+
+function filtrar() {
+  let comidasFiltradas = comidas.filter(comida => {
+      return comida.categoria.includes(filtroCategoria.value) &&
+             comida.provincia.includes(filtroProvincia.value);
+  });
+
+  mostrarComidas(comidasFiltradas);
+}
+
+function buscar() {
+  let comidasFiltradas = comidas.filter(comida => {
+      return comida.nombre.toLowerCase().includes(busqueda.value.toLowerCase()) ||
+             comida.provincia.toLowerCase().includes(busqueda.value.toLowerCase()) ||
+             comida.categoria.toLowerCase().includes(busqueda.value.toLowerCase());
+  });
+
+  mostrarComidas(comidasFiltradas);
+}
+
+filtroCategoria.addEventListener("change", filtrar);
+filtroProvincia.addEventListener("change", filtrar);
+busqueda.addEventListener("input", buscar);
+
+agregarComidaForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const nombre = document.getElementById('nombreComida').value.trim();
+  const categoria = document.getElementById('categoriaComida').value.trim();
+  const provincia = document.getElementById('provinciaComida').value.trim();
+  const ingredientesInput = document.getElementById('ingredientesComida').value;
+
+  const ingredientesArray = ingredientesInput
+      .split(',')
+      .map(item => item.trim())
+      .filter(item => item !== '');
+
+  const nuevaComida = {
+      nombre: nombre,
+      categoria: categoria,
+      provincia: provincia,
+      ingredientes: ingredientesArray
+  };
+
+  comidas.push(nuevaComida);
+  
+  mostrarComidas(comidas);
+  actualizarFiltros();
+
+  agregarComidaForm.reset();
+});
+
+
+actualizarFiltros();
+mostrarComidas(comidas)
