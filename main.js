@@ -50,3 +50,14 @@ let comidas = [
 const container = document.getElementById('comidaContainer');
 const agregarComidaForm = document.getElementById('agregarComidaForm');
 
+const filtroCategoria = document.getElementById('filtroCategoria');
+const filtroProvincia = document.getElementById('filtroProvincia');
+const busqueda = document.getElementById('busqueda');
+
+function mostrarComidas(listaComidas) {
+  container.innerHTML = '';
+
+  listaComidas.forEach(comida => {
+      const listaIngredientes = (comida.ingredientes || [])
+          .map(ingrediente => `<li>${ingrediente.trim()}</li>`)
+          .join('');
